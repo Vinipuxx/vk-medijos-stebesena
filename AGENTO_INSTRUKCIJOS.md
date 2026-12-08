@@ -88,7 +88,19 @@ Visi duomenų veiksmai vyksta per Supabase REST API (PostgREST), naudojant SECRE
 $env_ = & "C:\Users\vmichalovska\Documents\VK_medijos_stebesena\skriptai\Load-Env.ps1"
 $base = $env_["SUPABASE_URL"].TrimEnd("/")
 $h = @{ "apikey" = $env_["SUPABASE_SECRET_KEY"]; "Authorization" = "Bearer $($env_["SUPABASE_SECRET_KEY"])"; "Content-Type" = "application/json" }
+$PSDefaultParameterValues["Invoke-RestMethod:UserAgent"] = "vk-medijos-stebesena-agent/1.0"
 ```
+
+> **Pastabos (nuo 2026-12-08):**
+> - Supabase atmeta SECRET raktą, jei `User-Agent` atrodo kaip naršyklė (PowerShell
+>   numatytasis UA prasideda „Mozilla/5.0" → klaida „Forbidden use of secret API key in
+>   browser"). Todėl visoms užklausoms nustatomas ne-naršyklinis UA (eilutė aukščiau).
+> - Lietuviškos kabutės „ " PowerShell'e yra eilutės skyrikliai — tekstus su jomis rašyti
+>   **viengubose** kabutėse ('...'), o kūną siųsti kaip UTF-8 baitus
+>   (`[Text.Encoding]::UTF8.GetBytes($json)`, `-ContentType "application/json; charset=utf-8"`).
+> - Nemokamo plano projektas pristabdomas po neaktyvumo: jei hostas `*.supabase.co`
+>   grąžina „DNS name does not exist" — projektą reikia atkurti per supabase.com
+>   („Restore project"); po atkūrimo kelias minutes galimas HTTP 521.
 
 1. **Pradinė būsena.**
    ```powershell

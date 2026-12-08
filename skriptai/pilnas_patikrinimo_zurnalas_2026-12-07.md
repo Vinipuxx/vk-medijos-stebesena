@@ -1,5 +1,25 @@
 # Patikrinimo žurnalas — 2026-12-07 (savaitinis suplanuotas paleidimas)
 
+## ✅ Atnaujinimas 2026-12-08: projektas atkurtas, duomenys importuoti
+
+- Naudotojas atkūrė Supabase projektą (tas pats ID/URL — `.env` keisti nereikėjo).
+  Duomenys išliko: 15 problemų, 96 stebimi šaltiniai, `last_run_date` = 2026-09-03.
+- Supabase dabar atmeta SECRET raktą su naršykliniu `User-Agent` — užklausos siųstos su
+  `vk-medijos-stebesena-agent/1.0` (pastaba įrašyta į `AGENTO_INSTRUKCIJOS.md` §4).
+- Pasikartojimų patikra atlikta su esamomis 15 problemų:
+  - **Naujos problemos (3):** `valstybes-kontrole-biudzeto-pajamu-tvarumas-auganti-skola`,
+    `stt-korupcijos-rizikos-savivaldybiu-imoniu-valdybose`,
+    `raudondvario-dvaro-nekonkursiniai-pirkimai` (+ po 1 `occurrences` įrašą).
+  - **Pasikartojimas (1):** LRT 2026-08-27 straipsnis apie gynybos pirkimų derinimą — tas
+    pats VK auditas kaip esama problema `valstyb-s-kontrol-ginkluot-s-pirkim-sistema-nesp-ja-atliepti-kariuomen-s-poreiki`
+    → pridėtas `occurrences` įrašas, `article_date` = 2026-08-27, `description` papildytas
+    citatomis; `first_seen` (2026-07-31) nepakeistas.
+- `meta` atnaujinta: `last_run_date` = 2026-12-08, `sources_checked` = 3, `problems_found` = 18,
+  `run_type` = weekly-scheduled.
+- Excel: `ataskaitos/VK_zin_apzvalga_2026-12-08.xlsx` (18 eilučių).
+
+Žemiau — originalus 2026-12-07 įrašas (kai DB buvo nepasiekiama).
+
 ## ⚠️ Svarbiausia: Supabase nepasiekiama — duomenys NEĮRAŠYTI
 
 - `SUPABASE_URL` hostas `umffyalovfqbajzrrdgu.supabase.co` vietiniame DNS grąžina
