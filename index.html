@@ -210,10 +210,20 @@
   .tile .c { font-size: 10px; color: var(--text-muted); margin-top: 4px; line-height: 1.35; }
   .tile .n.accent { color: var(--accent); }
   .tile .n.warn { color: var(--warning); }
-  .tiles-note {
-    font-size: 11.5px; color: var(--text-muted); margin: 0 0 28px; padding: 0 2px;
+  .tiles.week { grid-template-columns: repeat(3, 1fr); margin-bottom: 18px; }
+  .tiles.total { grid-template-columns: repeat(4, 1fr); margin-bottom: 28px; }
+  .tiles-label {
+    font-family: var(--font-mono); font-size: 10.5px; letter-spacing: 0.06em; text-transform: uppercase;
+    color: var(--text-muted); margin: 0 0 6px 2px;
   }
-  .tiles-note b { color: var(--text-secondary); font-weight: 600; }
+  .tiles-label b { color: var(--text-secondary); font-weight: 600; }
+  .tile .n.good { color: var(--good); }
+  .new-badge {
+    display: inline-flex; align-items: center; font-family: var(--font-mono);
+    font-size: 10px; font-weight: 700; letter-spacing: 0.05em; color: #fff; background: var(--good);
+    padding: 3px 7px; border-radius: 5px; white-space: nowrap;
+  }
+  .weekly-empty { font-size: 12px; color: var(--text-muted); padding: 6px 8px; }
 
   /* ---- panels ---- */
   .panel {
@@ -360,7 +370,10 @@
   footer.note a { color: var(--accent); }
 
   @media (max-width: 720px) {
-    .tiles { grid-template-columns: repeat(2, 1fr); }
+    .tiles.total { grid-template-columns: repeat(2, 1fr); }
+    .tile .n { font-size: 22px; white-space: nowrap; }
+    .tiles.week .tile { padding: 12px 10px 10px; }
+    .tiles.week .tile .n { font-size: 19px; }
     .bar-row { grid-template-columns: 120px 1fr 22px; }
   }
 </style>
@@ -412,14 +425,26 @@
     <div id="sourcesListHost" class="src-groups"></div>
   </div>
 
-  <div class="tiles" id="tiles">
+  <p class="tiles-label">Šią savaitę · rinkimas <b id="tWeekDate">—</b></p>
+  <div class="tiles week" id="tilesWeek">
     <div class="tile"><div class="n" id="tSourcesChecked">–</div><div class="l">Šaltinių patikrinta</div><div class="c" id="tSourcesCheckedCap"></div></div>
-    <div class="tile"><div class="n accent" id="tProblems">–</div><div class="l">Unikalių problemų rasta</div><div class="c" id="tProblemsCap"></div></div>
+    <div class="tile"><div class="n good" id="tNew">–</div><div class="l">Naujos problemos</div><div class="c">pirmą kartą užfiksuotos</div></div>
+    <div class="tile"><div class="n warn" id="tNewRepeats">–</div><div class="l">Nauji pasikartojimai</div><div class="c">žinomos temos paminėtos vėl</div></div>
+  </div>
+
+  <p class="tiles-label">Iš viso nuo pradžios</p>
+  <div class="tiles total" id="tiles">
+    <div class="tile"><div class="n accent" id="tProblems">–</div><div class="l">Unikalių problemų</div><div class="c" id="tProblemsCap"></div></div>
     <div class="tile"><div class="n warn" id="tRepeats">–</div><div class="l">Iš jų pasikartoja</div><div class="c" id="tRepeatsCap"></div></div>
     <div class="tile"><div class="n" id="tSignals">–</div><div class="l">Signalų iš viso</div><div class="c" id="tSignalsCap"></div></div>
     <div class="tile"><div class="n" id="tSritys">–</div><div class="l">Paliestos sritys (iš 16)</div><div class="c" id="tSritysCap"></div></div>
   </div>
-  <p class="tiles-note" id="tilesNote"></p>
+
+  <div class="panel" style="margin-bottom:20px;">
+    <h2>Šios savaitės naujienos</h2>
+    <p class="hint" id="weeklyHint">—</p>
+    <div class="bars" id="weeklyHost"></div>
+  </div>
 
   <div class="panel" style="margin-bottom:20px;">
     <h2>Probleminės temos pagal viešojo valdymo sritį</h2>
@@ -546,30 +571,76 @@
     return { bySritis: bySritis, totalSignals: totalSignals, repeats: repeats, sourceCount: Object.keys(sources).length };
   }
 
+  // ---------------- "šios savaitės" langas: 7 dienos iki paskutinio rinkimo ----------------
+  // Nauja problema = įrašyta į DB (created_at) per šį langą.
+  // Naujas pasikartojimas = sena problema, atnaujinta (updated_at) per šį langą ir turinti ≥ 2 paminėjimus.
+  function weekWindowStart() {
+    if (!state.meta.lastRunDate) return null;
+    var d = new Date(state.meta.lastRunDate + "T00:00:00Z");
+    d.setUTCDate(d.getUTCDate() - 6);
+    return d.toISOString().slice(0, 10);
+  }
+  function inWeek(ts) {
+    var start = weekWindowStart();
+    return !!(start && ts && String(ts).slice(0, 10) >= start);
+  }
+  function isNew(p) { return inWeek(p.createdAt); }
+  function isNewRepeat(p) {
+    return !isNew(p) && inWeek(p.updatedAt) && p.occurrences && p.occurrences.length > 1;
+  }
+
   function renderTiles(docs, agg) {
     var extra = agg.totalSignals - docs.length;
     var checked = state.meta.sourcesChecked;
     var total = state.meta.sourcesTotal || 96;
 
+    $("tWeekDate").textContent = fmtDate(state.meta.lastRunDate);
     $("tSourcesChecked").textContent = (checked != null ? checked : "?") + " / " + total;
-    $("tSourcesCheckedCap").textContent = agg.sourceCount + " davė bent 1 signalą";
+    $("tSourcesCheckedCap").textContent = "šio rinkimo metu";
+    $("tNew").textContent = docs.filter(isNew).length;
+    $("tNewRepeats").textContent = docs.filter(isNewRepeat).length;
 
     $("tProblems").textContent = docs.length;
-    $("tProblemsCap").textContent = "iš patikrintų šaltinių straipsnių";
+    $("tProblemsCap").textContent = "iš " + agg.sourceCount + " skirtingų šaltinių";
 
     $("tRepeats").textContent = agg.repeats;
-    $("tRepeatsCap").textContent = "paminėtos ≥ 2 kartus (iš " + docs.length + ")";
+    $("tRepeatsCap").textContent = "paminėtos ≥ 2 kartus";
 
     $("tSignals").textContent = agg.totalSignals;
-    $("tSignalsCap").textContent = docs.length + " problemos + " + extra + " papild. paminėjimai";
+    $("tSignalsCap").textContent = docs.length + " problemų + " + extra + " papild. paminėjimai";
 
     var touched = Object.keys(agg.bySritis).filter(function (s) { return agg.bySritis[s] > 0; }).length;
     $("tSritys").textContent = touched + " / 16";
     $("tSritysCap").textContent = "sritys, kur rasta ≥ 1 problema";
+  }
 
-    $("tilesNote").innerHTML =
-      'Iš <b>' + (checked != null ? checked : "?") + '</b> patikrintų šaltinių rasta <b>' + docs.length + '</b> skirtingos problemos — ' +
-      '<b>' + agg.repeats + '</b> iš jų paminėtos pakartotinai (iš viso +' + extra + ' papildomi paminėjimai) = <b>' + agg.totalSignals + '</b> signalai iš viso.';
+  function renderWeekly(docs) {
+    var host = $("weeklyHost");
+    var start = weekWindowStart();
+    $("weeklyHint").textContent = start
+      ? "Signalai, užfiksuoti per paskutinį rinkimą (" + start + " – " + state.meta.lastRunDate + "). Spustelėję temą, ją rasite sąraše apačioje." +
+        (state.meta.scopeNote ? " Pastaba: " + state.meta.scopeNote : "")
+      : "—";
+    host.innerHTML = "";
+    var items = docs.filter(function (p) { return isNew(p) || isNewRepeat(p); });
+    items.sort(function (a, b) { return (isNew(b) - isNew(a)) || (b.articleDate || "").localeCompare(a.articleDate || ""); });
+    if (!items.length) {
+      host.innerHTML = '<div class="weekly-empty">' + (start ? "Šią savaitę naujų signalų neužfiksuota." : "Kraunama…") + '</div>';
+      return;
+    }
+    items.forEach(function (p) {
+      var row = document.createElement("button");
+      row.type = "button";
+      row.className = "weight-row";
+      var badge = isNew(p)
+        ? '<span class="new-badge">NAUJA</span>'
+        : '<span class="repeat-badge">↻ pasikartoja × ' + p.occurrences.length + '</span>';
+      row.innerHTML =
+        '<span class="wr-top"><span><span class="wr-title">' + esc(p.title) + '</span>' +
+        '<span class="wr-sritis" style="display:block">' + esc(p.sritis) + ' · ' + fmtDate(p.articleDate) + '</span></span>' + badge + '</span>';
+      row.addEventListener("click", function () { selectProblem(p.title); });
+      host.appendChild(row);
+    });
   }
 
   function selectProblem(title) {
@@ -749,25 +820,31 @@
       yLabels += '<text x="' + (padL - 6) + '" y="' + (yy + 3) + '" text-anchor="end">' + val + '</text>';
     }
 
+    // x ašies žymos: tikrinamas realus teksto plotis (pagal lygiavimą), kad žymos nepersidengtų
     var xLabels = "";
     var lastIdx = n - 1;
-    var minLabelGap = 62;
-    var candidates = [];
-    series.forEach(function (d, i) {
-      if (n > 7 && i % Math.ceil(n / 6) !== 0 && i !== lastIdx && i !== 0) return;
-      candidates.push({ i: i, d: d, x: x(i) + barW / 2 });
-    });
+    var CHAR_W = 5.6, LABEL_PAD = 10;
+    function labelBox(i, text) {
+      var cx = x(i) + barW / 2, wd = text.length * CHAR_W;
+      var anchor = (i === lastIdx && i !== 0) ? "end" : (i === 0 ? "start" : "middle");
+      var left = anchor === "start" ? cx : anchor === "end" ? cx - wd : cx - wd / 2;
+      return { i: i, text: text, x: cx, anchor: anchor, left: left, right: left + wd };
+    }
+    var lastBox = labelBox(lastIdx, series[lastIdx].key);
     var kept = [];
-    candidates.forEach(function (c) {
-      if (c.i === lastIdx) { kept.push(c); return; }
-      var lastKeptX = kept.length ? kept[kept.length - 1].x : -Infinity;
-      if (c.x - lastKeptX < minLabelGap) return;
-      if (x(lastIdx) + barW / 2 - c.x < minLabelGap) return;
-      kept.push(c);
+    var step = n > 7 ? Math.ceil(n / 6) : 1;
+    series.forEach(function (d, i) {
+      if (i === lastIdx) return;
+      if (i % step !== 0) return;
+      var b = labelBox(i, d.key);
+      var prev = kept.length ? kept[kept.length - 1] : null;
+      if (prev && b.left < prev.right + LABEL_PAD) return;
+      if (b.right + LABEL_PAD > lastBox.left) return;
+      kept.push(b);
     });
-    kept.forEach(function (c) {
-      var anchor = c.i === lastIdx && c.i !== 0 ? "end" : (c.i === 0 ? "start" : "middle");
-      xLabels += '<text x="' + c.x + '" y="' + (h - 8) + '" text-anchor="' + anchor + '">' + c.d.key + '</text>';
+    kept.push(lastBox);
+    kept.forEach(function (b) {
+      xLabels += '<text x="' + b.x + '" y="' + (h - 8) + '" text-anchor="' + b.anchor + '">' + esc(b.text) + '</text>';
     });
 
     var bars = "";
@@ -867,6 +944,7 @@
           '<span class="ch-main">' +
             '<p class="title">' + esc(p.title) + '</p>' +
             '<span class="ch-tags">' +
+              (isNew(p) ? '<span class="new-badge">NAUJA</span>' : '') +
               '<span class="tag sritis">' + esc(p.sritis) + '</span>' +
               '<span class="tag">' + esc(p.subtema) + '</span>' +
               (occ.length > 1 ? '<span class="repeat-badge">↻ pasikartoja × ' + occ.length + '</span>' : '') +
@@ -891,6 +969,7 @@
   function renderAll() {
     var agg = computeAggregates(state.docs);
     renderTiles(state.docs, agg);
+    renderWeekly(state.docs);
     renderWeightBars(state.docs);
     renderBars(agg);
     updateLineChart();
@@ -917,6 +996,8 @@
       sourceUrl: row.source_url,
       articleDate: row.article_date,
       firstSeen: row.first_seen,
+      createdAt: row.created_at,
+      updatedAt: row.updated_at,
       occurrences: (row.occurrences || []).map(function (o) {
         return { date: o.date, source: o.source, url: o.url };
       }).sort(function (a, b) { return (a.date || "").localeCompare(b.date || ""); })
@@ -942,7 +1023,8 @@
         problemsFound: m.problems_found, scopeNote: m.scope_note, runType: m.run_type
       };
       if (state.meta.lastRunDate) $("metaRunDate").textContent = fmtDate(state.meta.lastRunDate);
-      renderTiles(state.docs, computeAggregates(state.docs));
+      // "nauja" žymos priklauso nuo meta datos, todėl perpiešiama viskas
+      if (state.docs.length) renderAll(); else renderTiles(state.docs, computeAggregates(state.docs));
     }).catch(function () {});
   }
 

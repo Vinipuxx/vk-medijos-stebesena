@@ -134,8 +134,12 @@ $PSDefaultParameterValues["Invoke-RestMethod:UserAgent"] = "vk-medijos-stebesena
      @{ problem_id = "<esamas-id>"; date = "2026-09-08"; source = "..."; url = "..." } | ConvertTo-Json)
    # jei reikia atnaujinti aprašymą/naujausią datą:
    Invoke-RestMethod "$base/rest/v1/problems?id=eq.<esamas-id>" -Method Patch -Headers $h -Body (
-     @{ description = "<papildytas tekstas>"; article_date = "2026-09-08" } | ConvertTo-Json)
+     @{ description = "<papildytas tekstas>"; article_date = "2026-09-08"
+        updated_at = (Get-Date).ToString("o") } | ConvertTo-Json)
    ```
+   **`updated_at` nustatyti BŪTINA** kiekvienam pasikartojimui (DB neturi trigerio, o
+   `occurrences` neturi laiko žymos) — pagal jį svetainė rodo „Nauji pasikartojimai" ir
+   bloką „Šios savaitės naujienos". Naujoms problemoms `created_at` užpildomas automatiškai.
    PALIKTI `first_seen` NEPAKEISTĄ. Jei problema nauja:
    ```powershell
    $newId = ($title -replace '[^a-zA-Z0-9]+','-').Trim('-').ToLower()
