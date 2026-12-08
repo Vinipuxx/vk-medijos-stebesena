@@ -369,6 +369,107 @@
   footer.note b { color: var(--text-secondary); }
   footer.note a { color: var(--accent); }
 
+  /* =================== 2026-12 dizaino atnaujinimas =================== */
+  :root { --hero-1: #0d2340; --hero-2: #1c4d8f; --shadow: 0 1px 2px rgba(16,20,24,.04), 0 4px 14px rgba(16,20,24,.05); }
+  :root[data-theme="dark"] { --hero-1: #0a1626; --hero-2: #173a6b; --shadow: none; }
+  @media (prefers-color-scheme: dark) { :root:not([data-theme="light"]) { --hero-1: #0a1626; --hero-2: #173a6b; --shadow: none; } }
+
+  /* hero antraštė */
+  header.top {
+    background: radial-gradient(120% 140% at 100% 0%, rgba(42,120,214,.35) 0%, transparent 55%),
+                linear-gradient(135deg, var(--hero-1), var(--hero-2));
+    color: #fff; border: none; border-radius: 16px; padding: 30px 32px 28px; margin-bottom: 0;
+    align-items: flex-end; box-shadow: var(--shadow); position: relative; overflow: hidden;
+  }
+  header.top::after {
+    content: ""; position: absolute; right: -40px; bottom: -60px; width: 260px; height: 260px;
+    border-radius: 50%; border: 1px solid rgba(255,255,255,.08); pointer-events: none;
+  }
+  header.top .eyebrow { color: #9cc4f5; }
+  header.top h1 { color: #fff; font-size: 30px; }
+  header.top .subtitle { color: rgba(255,255,255,.78); }
+  .run-meta { align-items: flex-end; gap: 10px; color: rgba(255,255,255,.7); position: relative; z-index: 1; }
+  .run-meta b { color: #fff; }
+  .run-date {
+    display: inline-flex; align-items: center; gap: 8px; font-size: 11.5px;
+    background: rgba(255,255,255,.1); border: 1px solid rgba(255,255,255,.16); padding: 5px 10px; border-radius: 999px;
+  }
+  .run-date .dot { width: 7px; height: 7px; border-radius: 50%; background: #4ade80; box-shadow: 0 0 0 3px rgba(74,222,128,.2); }
+  .btn-row { display: flex; gap: 8px; flex-wrap: wrap; justify-content: flex-end; }
+  header.top .export-btn { margin-top: 0; background: #fff; color: var(--hero-2); padding: 9px 15px; }
+  header.top .export-btn:hover { background: #e8eef8; }
+  header.top .export-btn.ghost { background: rgba(255,255,255,.08); color: #fff; border: 1px solid rgba(255,255,255,.28); }
+  header.top .export-btn.ghost:hover { background: rgba(255,255,255,.16); }
+
+  /* lipni sekcijų navigacija */
+  .secnav {
+    position: sticky; top: 0; z-index: 20; margin: 14px -24px 22px; padding: 10px 24px;
+    background: color-mix(in srgb, var(--page-plane) 88%, transparent); backdrop-filter: blur(8px);
+    -webkit-backdrop-filter: blur(8px); display: flex; gap: 6px; overflow-x: auto; scrollbar-width: none;
+    border-bottom: 1px solid transparent; transition: border-color .2s;
+  }
+  .secnav.stuck { border-bottom-color: var(--border); }
+  .secnav a {
+    font-size: 12.5px; font-weight: 500; color: var(--text-secondary); text-decoration: none; white-space: nowrap;
+    padding: 6px 12px; border-radius: 999px; transition: background .15s, color .15s;
+  }
+  .secnav a:hover { background: var(--accent-wash); color: var(--accent-strong); }
+  .secnav a.active { background: var(--accent); color: #fff; }
+  .panel, .tiles-block { scroll-margin-top: 64px; }
+
+  /* rodiklių juosta: savaitė | iš viso */
+  .tiles-row { display: grid; grid-template-columns: 3fr 4fr; gap: 16px; margin-bottom: 22px; }
+  .tiles-row .tiles { margin-bottom: 0; }
+  .tiles { box-shadow: var(--shadow); border-radius: 12px; }
+  .tiles.week { border-color: color-mix(in srgb, var(--good) 35%, var(--border)); }
+  .tile { padding: 16px 18px 14px; }
+  .tile .n { font-size: 28px; }
+
+  /* skydeliai */
+  .panel { border-radius: 14px; box-shadow: var(--shadow); padding: 20px 22px 22px; }
+  .panel h2 { font-size: 15px; display: flex; align-items: center; gap: 9px; margin-bottom: 4px; }
+  .panel h2 .ic {
+    width: 26px; height: 26px; border-radius: 7px; display: inline-grid; place-items: center;
+    background: var(--accent-wash); color: var(--accent); flex-shrink: 0;
+  }
+  .panel h2 .ic svg { width: 14px; height: 14px; }
+  .panel h2 .ic.good { background: color-mix(in srgb, var(--good) 14%, transparent); color: var(--good); }
+  .panel h2 .ic.warn { background: var(--warning-wash); color: var(--warning); }
+  .panel .hint { margin-left: 35px; }
+  .grid-2 { display: grid; grid-template-columns: 1fr 1fr; gap: 20px; margin-bottom: 20px; align-items: start; }
+  .grid-2 > .panel { margin-bottom: 0 !important; }
+
+  /* sritys be signalų — suskleista eilutė */
+  .zero-line { margin-top: 10px; padding: 10px 12px; border-radius: 8px; background: var(--page-plane); font-size: 11.5px; color: var(--text-muted); line-height: 1.6; }
+  .zero-line b { color: var(--text-secondary); font-weight: 600; }
+
+  /* „rodyti visas“ mygtukas */
+  .more-btn {
+    margin-top: 10px; width: 100%; font-family: var(--font-sans); font-size: 12px; font-weight: 600;
+    color: var(--accent); background: none; border: 1px dashed var(--border); border-radius: 8px;
+    padding: 8px; cursor: pointer;
+  }
+  .more-btn:hover { background: var(--accent-wash); border-style: solid; }
+
+  /* temų kortelės */
+  .card { box-shadow: var(--shadow); transition: border-color .15s, box-shadow .15s; }
+  .card:hover { border-color: color-mix(in srgb, var(--accent-line) 40%, var(--border)); }
+  .card.is-new { border-left: 3px solid var(--good); }
+  .card-head:hover { background: color-mix(in srgb, var(--accent-wash) 60%, transparent); }
+  .weight-row, .bar-row { transition: background .12s; }
+
+  @media (max-width: 980px) {
+    .tiles-row, .grid-2 { grid-template-columns: 1fr; }
+  }
+  @media (max-width: 720px) {
+    header.top { padding: 22px 20px; border-radius: 12px; }
+    header.top h1 { font-size: 23px; }
+    .run-meta { align-items: flex-start; }
+    .btn-row { justify-content: flex-start; }
+    .secnav { margin: 10px -16px 16px; padding: 8px 16px; }
+    .wrap { padding: 16px 16px 60px; }
+    .panel .hint { margin-left: 0; }
+  }
   @media (max-width: 720px) {
     .tiles.total { grid-template-columns: repeat(2, 1fr); }
     .tile .n { font-size: 22px; white-space: nowrap; }
@@ -387,17 +488,28 @@
       <p class="subtitle">Savaitinė žiniasklaidos ir viešųjų šaltinių apžvalga pagal 16 viešojo valdymo sričių. Kiekviena eilutė žemiau — faktais iš originalaus straipsnio pagrįsta problema, ne interpretacija.</p>
     </div>
     <div class="run-meta">
-      <div>Paskutinis rinkimas: <b id="metaRunDate">—</b></div>
-      <button class="export-btn" id="exportBtn" disabled>
-        <svg viewBox="0 0 16 16" fill="none" stroke="currentColor" stroke-width="1.6"><path d="M8 1.5v9M4.5 7l3.5 3.5L11.5 7M2 13h12"/></svg>
-        Eksportuoti į .xlsx
-      </button>
-      <button class="export-btn ghost" id="sourcesToggleBtn" type="button" aria-expanded="false">
-        <svg viewBox="0 0 16 16" fill="none" stroke="currentColor" stroke-width="1.6"><path d="M6.5 9.5a2.5 2.5 0 003.5 0l2-2a2.5 2.5 0 00-3.5-3.5l-1 1M9.5 6.5a2.5 2.5 0 00-3.5 0l-2 2a2.5 2.5 0 003.5 3.5l1-1"/></svg>
-        Šaltiniai (<span id="srcCountBtn">96</span>)
-      </button>
+      <div class="run-date"><span class="dot"></span>Paskutinis rinkimas: <b id="metaRunDate">—</b></div>
+      <div class="btn-row">
+        <button class="export-btn ghost" id="sourcesToggleBtn" type="button" aria-expanded="false">
+          <svg viewBox="0 0 16 16" fill="none" stroke="currentColor" stroke-width="1.6"><path d="M6.5 9.5a2.5 2.5 0 003.5 0l2-2a2.5 2.5 0 00-3.5-3.5l-1 1M9.5 6.5a2.5 2.5 0 00-3.5 0l-2 2a2.5 2.5 0 003.5 3.5l1-1"/></svg>
+          Šaltiniai (<span id="srcCountBtn">96</span>)
+        </button>
+        <button class="export-btn" id="exportBtn" disabled>
+          <svg viewBox="0 0 16 16" fill="none" stroke="currentColor" stroke-width="1.6"><path d="M8 1.5v9M4.5 7l3.5 3.5L11.5 7M2 13h12"/></svg>
+          Eksportuoti į .xlsx
+        </button>
+      </div>
     </div>
   </header>
+
+  <nav class="secnav" id="secnav" aria-label="Puslapio skyriai">
+    <a href="#sec-apzvalga">Apžvalga</a>
+    <a href="#sec-naujienos">Šios savaitės naujienos</a>
+    <a href="#sec-sritys">Sritys</a>
+    <a href="#sec-dinamika">Dinamika</a>
+    <a href="#sec-temos">Temų svoris</a>
+    <a href="#sec-sarasas">Visos temos</a>
+  </nav>
 
   <div class="panel" id="sourcesPanel" hidden style="margin-bottom:20px;">
     <div class="src-panel-head">
@@ -425,64 +537,75 @@
     <div id="sourcesListHost" class="src-groups"></div>
   </div>
 
-  <p class="tiles-label">Šią savaitę · rinkimas <b id="tWeekDate">—</b></p>
-  <div class="tiles week" id="tilesWeek">
-    <div class="tile"><div class="n" id="tSourcesChecked">–</div><div class="l">Šaltinių patikrinta</div><div class="c" id="tSourcesCheckedCap"></div></div>
-    <div class="tile"><div class="n good" id="tNew">–</div><div class="l">Naujos problemos</div><div class="c">pirmą kartą užfiksuotos</div></div>
-    <div class="tile"><div class="n warn" id="tNewRepeats">–</div><div class="l">Nauji pasikartojimai</div><div class="c">žinomos temos paminėtos vėl</div></div>
-  </div>
-
-  <p class="tiles-label">Iš viso nuo pradžios</p>
-  <div class="tiles total" id="tiles">
-    <div class="tile"><div class="n accent" id="tProblems">–</div><div class="l">Unikalių problemų</div><div class="c" id="tProblemsCap"></div></div>
-    <div class="tile"><div class="n warn" id="tRepeats">–</div><div class="l">Iš jų pasikartoja</div><div class="c" id="tRepeatsCap"></div></div>
-    <div class="tile"><div class="n" id="tSignals">–</div><div class="l">Signalų iš viso</div><div class="c" id="tSignalsCap"></div></div>
-    <div class="tile"><div class="n" id="tSritys">–</div><div class="l">Paliestos sritys (iš 16)</div><div class="c" id="tSritysCap"></div></div>
-  </div>
-
-  <div class="panel" style="margin-bottom:20px;">
-    <h2>Šios savaitės naujienos</h2>
-    <p class="hint" id="weeklyHint">—</p>
-    <div class="bars" id="weeklyHost"></div>
-  </div>
-
-  <div class="panel" style="margin-bottom:20px;">
-    <h2>Probleminės temos pagal viešojo valdymo sritį</h2>
-    <p class="hint">Spustelėkite sritį, kad išfiltruotumėte sąrašą apačioje.</p>
-    <div class="bars" id="barsHost"></div>
-  </div>
-
-  <div class="panel" style="margin-bottom:20px;">
-    <h2>Signalų dinamika</h2>
-    <p class="hint" id="lineHint">—</p>
-    <div class="chart-controls">
-      <div class="seg" id="granSeg">
-        <button type="button" data-g="week" class="active">Savaitė</button>
-        <button type="button" data-g="month">Mėnuo</button>
-        <button type="button" data-g="quarter">Ketvirtis</button>
-        <button type="button" data-g="year">Metai</button>
+  <div class="tiles-row tiles-block" id="sec-apzvalga">
+    <div>
+      <p class="tiles-label">Šią savaitę · rinkimas <b id="tWeekDate">—</b></p>
+      <div class="tiles week" id="tilesWeek">
+        <div class="tile"><div class="n" id="tSourcesChecked">–</div><div class="l">Šaltinių patikrinta</div><div class="c" id="tSourcesCheckedCap"></div></div>
+        <div class="tile"><div class="n good" id="tNew">–</div><div class="l">Naujos problemos</div><div class="c">pirmą kartą užfiksuotos</div></div>
+        <div class="tile"><div class="n warn" id="tNewRepeats">–</div><div class="l">Nauji pasikartojimai</div><div class="c">žinomos temos paminėtos vėl</div></div>
       </div>
-      <label class="cumu-toggle"><input type="checkbox" id="cumuToggle"> Kaupiamai (nuo pradžios)</label>
     </div>
-    <div class="linechart-wrap" id="lineHost"></div>
-    <div class="lc-legend" id="lcLegend"></div>
+    <div>
+      <p class="tiles-label">Iš viso nuo pradžios</p>
+      <div class="tiles total" id="tiles">
+        <div class="tile"><div class="n accent" id="tProblems">–</div><div class="l">Unikalių problemų</div><div class="c" id="tProblemsCap"></div></div>
+        <div class="tile"><div class="n warn" id="tRepeats">–</div><div class="l">Iš jų pasikartoja</div><div class="c" id="tRepeatsCap"></div></div>
+        <div class="tile"><div class="n" id="tSignals">–</div><div class="l">Signalų iš viso</div><div class="c" id="tSignalsCap"></div></div>
+        <div class="tile"><div class="n" id="tSritys">–</div><div class="l">Paliestos sritys (iš 16)</div><div class="c" id="tSritysCap"></div></div>
+      </div>
+    </div>
   </div>
 
-  <div class="panel" style="margin-bottom:20px;">
-    <h2>Temų svoris — kiek kartų problema paminėta</h2>
-    <p class="hint">Rikiuojama nuo dažniausiai iki rečiausiai pasikartojančios — tai rodo, kuri konkreti tema (ne visa sritis) turi didžiausią prioritetą. Spustelėję temą, ją rasite sąraše apačioje.</p>
-    <div class="bars" id="weightBarsHost"></div>
+  <div class="grid-2">
+    <div class="panel" id="sec-naujienos">
+      <h2><span class="ic good"><svg viewBox="0 0 16 16" fill="none" stroke="currentColor" stroke-width="1.7"><path d="M8 1.5l1.9 4 4.3.5-3.2 2.9.9 4.3L8 11l-3.9 2.2.9-4.3L1.8 6l4.3-.5z"/></svg></span>Šios savaitės naujienos</h2>
+      <p class="hint" id="weeklyHint">—</p>
+      <div class="bars" id="weeklyHost"></div>
+    </div>
+
+    <div class="panel" id="sec-sritys">
+      <h2><span class="ic"><svg viewBox="0 0 16 16" fill="none" stroke="currentColor" stroke-width="1.7"><path d="M2 13.5h12M4 11V7M8 11V3M12 11V5.5"/></svg></span>Probleminės temos pagal sritį</h2>
+      <p class="hint">Spustelėkite sritį, kad išfiltruotumėte sąrašą apačioje.</p>
+      <div class="bars" id="barsHost"></div>
+      <div class="zero-line" id="zeroLine" hidden></div>
+    </div>
   </div>
 
-  <div class="panel" style="margin-bottom:20px;">
-    <h2>Visos nustatytos temos</h2>
+  <div class="grid-2">
+    <div class="panel" id="sec-dinamika">
+      <h2><span class="ic"><svg viewBox="0 0 16 16" fill="none" stroke="currentColor" stroke-width="1.7"><path d="M1.5 12l4-4.5 3 2.5 5.5-6.5M10.5 3.5H14V7"/></svg></span>Signalų dinamika</h2>
+      <p class="hint" id="lineHint">—</p>
+      <div class="chart-controls">
+        <div class="seg" id="granSeg">
+          <button type="button" data-g="week" class="active">Savaitė</button>
+          <button type="button" data-g="month">Mėnuo</button>
+          <button type="button" data-g="quarter">Ketvirtis</button>
+          <button type="button" data-g="year">Metai</button>
+        </div>
+        <label class="cumu-toggle"><input type="checkbox" id="cumuToggle"> Kaupiamai (nuo pradžios)</label>
+      </div>
+      <div class="linechart-wrap" id="lineHost"></div>
+      <div class="lc-legend" id="lcLegend"></div>
+    </div>
+
+    <div class="panel" id="sec-temos">
+      <h2><span class="ic warn"><svg viewBox="0 0 16 16" fill="none" stroke="currentColor" stroke-width="1.7"><path d="M13.5 6.5A5.5 5.5 0 003.4 4M2.5 9.5A5.5 5.5 0 0012.6 12M3 1.5V4.5h3M13 14.5v-3h-3"/></svg></span>Temų svoris — pasikartojančios temos</h2>
+      <p class="hint">Temos, paminėtos ≥ 2 kartus, rikiuojamos pagal paminėjimų skaičių — tai rodo, kuri konkreti tema turi didžiausią prioritetą. Spustelėję temą, ją rasite sąraše apačioje.</p>
+      <div class="bars" id="weightBarsHost"></div>
+      <button type="button" class="more-btn" id="weightMoreBtn" hidden></button>
+    </div>
+  </div>
+
+  <div class="panel" id="sec-sarasas" style="margin-bottom:20px;">
+    <h2><span class="ic"><svg viewBox="0 0 16 16" fill="none" stroke="currentColor" stroke-width="1.7"><path d="M5.5 4h8M5.5 8h8M5.5 12h8M2.5 4h.01M2.5 8h.01M2.5 12h.01"/></svg></span>Visos nustatytos temos</h2>
     <p class="hint">Paieška, filtras pagal sritį, spustelėjus temą — pilnas aprašymas su citatomis ir nuoroda į straipsnį. Datos formatas: metai-mėnuo-diena.</p>
     <div class="filterbar">
       <input class="search" id="searchInput" type="text" placeholder="Ieškoti pagal pavadinimą, faktą, šaltinį…">
       <div id="chipHost" style="display:flex; gap:8px; flex-wrap:wrap;"></div>
     </div>
     <div class="list" id="listHost">
-      <div class="loading"><div class="spin"></div>Kraunami duomenys iš data/problems.json…</div>
+      <div class="loading"><div class="spin"></div>Kraunami duomenys iš duomenų bazės…</div>
     </div>
   </div>
 
@@ -522,7 +645,7 @@
     "Žemės ir maisto ūkis, kaimo plėtra, žuvininkystė, veterinarija ir žemės tvarkymas"
   ];
 
-  var state = { docs: [], activeSritis: null, query: "", meta: {}, granularity: "week", cumulative: false, sources: null };
+  var state = { docs: [], activeSritis: null, query: "", meta: {}, granularity: "week", cumulative: false, sources: null, weightShowAll: false };
 
   function $(id) { return document.getElementById(id); }
   function esc(s) { return (s == null ? "" : String(s)).replace(/[&<>"']/g, function (c) {
@@ -657,14 +780,28 @@
 
   function renderWeightBars(docs) {
     var host = $("weightBarsHost");
+    var cnt = function (p) { return (p.occurrences && p.occurrences.length) ? p.occurrences.length : 1; };
     var ranked = docs.slice().sort(function (a, b) {
-      var ca = a.occurrences ? a.occurrences.length : 1, cb = b.occurrences ? b.occurrences.length : 1;
+      var ca = cnt(a), cb = cnt(b);
       if (cb !== ca) return cb - ca;
       return (b.articleDate || "").localeCompare(a.articleDate || "");
     });
-    var max = Math.max.apply(null, ranked.map(function (p) { return p.occurrences ? p.occurrences.length : 1; }).concat([1]));
+    var max = Math.max.apply(null, ranked.map(cnt).concat([1]));
+    // pagal nutylėjimą — tik pasikartojančios temos (×2+); likusias galima išskleisti
+    var repeating = ranked.filter(function (p) { return cnt(p) > 1; });
+    var shown = (state.weightShowAll || !repeating.length) ? ranked : repeating;
+    var hiddenCount = ranked.length - shown.length;
+    var moreBtn = $("weightMoreBtn");
+    if (repeating.length && repeating.length < ranked.length) {
+      moreBtn.hidden = false;
+      moreBtn.textContent = state.weightShowAll
+        ? "Rodyti tik pasikartojančias (" + repeating.length + ")"
+        : "Rodyti visas temas (+" + hiddenCount + " paminėtos po 1 kartą)";
+    } else {
+      moreBtn.hidden = true;
+    }
     host.innerHTML = "";
-    ranked.forEach(function (p) {
+    shown.forEach(function (p) {
       var count = p.occurrences ? p.occurrences.length : 1;
       var row = document.createElement("button");
       row.type = "button";
@@ -682,6 +819,16 @@
     var host = $("barsHost");
     var max = Math.max.apply(null, SRITYS.map(function (s) { return agg.bySritis[s]; }).concat([1]));
     var ordered = SRITYS.slice().sort(function (a, b) { return agg.bySritis[b] - agg.bySritis[a]; });
+    // sritys be signalų — ne atskiros tuščios juostos, o viena suskleista eilutė
+    var zeros = ordered.filter(function (s) { return !agg.bySritis[s]; });
+    ordered = ordered.filter(function (s) { return agg.bySritis[s] > 0; });
+    var zl = $("zeroLine");
+    if (zeros.length) {
+      zl.hidden = false;
+      zl.innerHTML = '<b>Be signalų (' + zeros.length + '):</b> ' + zeros.map(function (s) { return esc(sritisShort(s)); }).join(" · ");
+    } else {
+      zl.hidden = true;
+    }
     host.innerHTML = "";
     ordered.forEach(function (s) {
       var count = agg.bySritis[s];
@@ -754,13 +901,25 @@
     $("lcLegend").innerHTML = "";
     if (!events.length) { host.innerHTML = '<div class="empty" style="padding:30px 0;">Nėra datuotų signalų</div>'; return; }
 
-    // stabili sritis -> spalva žemėlapis: pagal kanoninę SRITYS tvarką, ne pagal dažnį
+    // spalvos tik TOP_N dažniausioms sritims; likusios sujungiamos į vieną pilką „Kitos sritys“
+    var TOP_N = 5, OTHER = "Kitos sritys";
+    var rawTotals = {};
+    events.forEach(function (e) { rawTotals[e.sritis] = (rawTotals[e.sritis] || 0) + 1; });
+    var rankedSritys = Object.keys(rawTotals).sort(function (a, b) {
+      return (rawTotals[b] - rawTotals[a]) || (SRITYS.indexOf(a) - SRITYS.indexOf(b));
+    });
+    var top = rankedSritys.slice(0, TOP_N);
+    var otherMembers = rankedSritys.slice(TOP_N);
+    if (otherMembers.length === 1) { top.push(otherMembers[0]); otherMembers = []; }
+    events = events.map(function (e) {
+      return top.indexOf(e.sritis) >= 0 ? e : Object.assign({}, e, { sritis: OTHER });
+    });
     var totalsBySritis = {};
     events.forEach(function (e) { totalsBySritis[e.sritis] = (totalsBySritis[e.sritis] || 0) + 1; });
-    var activeInCanonicalOrder = SRITYS.filter(function (s) { return totalsBySritis[s] > 0; });
+    var activeInCanonicalOrder = top.concat(otherMembers.length ? [OTHER] : []);
     var colorMap = {};
     activeInCanonicalOrder.forEach(function (s, i) {
-      colorMap[s] = i < 8 ? "var(" + CHART_COLOR_VARS[i] + ")" : "var(--series-other)";
+      colorMap[s] = (s === OTHER || i >= 8) ? "var(--series-other)" : "var(" + CHART_COLOR_VARS[i] + ")";
     });
 
     var buckets = {};
@@ -866,10 +1025,11 @@
       '</svg>';
 
     // legenda: dažniausiai pasitaikančios sritys viršuje
-    var legendOrder = activeInCanonicalOrder.slice().sort(function (a, b) { return totalsBySritis[b] - totalsBySritis[a]; });
-    $("lcLegend").innerHTML = legendOrder.map(function (s) {
-      return '<span class="lc-legend-item"><span class="lc-legend-swatch" style="background:' + colorMap[s] + '"></span>' +
-        esc(s) + ' <b>' + totalsBySritis[s] + '</b></span>';
+    $("lcLegend").innerHTML = activeInCanonicalOrder.map(function (s) {
+      var label = s === OTHER ? OTHER + " (" + otherMembers.length + ")" : sritisShort(s);
+      var tip = s === OTHER ? otherMembers.map(function (m) { return m + ": " + rawTotals[m]; }).join("\n") : s;
+      return '<span class="lc-legend-item" title="' + esc(tip) + '"><span class="lc-legend-swatch" style="background:' + colorMap[s] + '"></span>' +
+        esc(label) + ' <b>' + totalsBySritis[s] + '</b></span>';
     }).join("");
   }
 
@@ -935,7 +1095,7 @@
     filtered.forEach(function (p) {
       var occ = (p.occurrences && p.occurrences.length) ? p.occurrences : [{ date: p.articleDate, source: p.sourceName, url: p.sourceUrl }];
       var card = document.createElement("div");
-      card.className = "card";
+      card.className = "card" + (isNew(p) ? " is-new" : "");
       var occHtml = occ.map(function (o) {
         return '<li><time>' + fmtDate(o.date) + '</time><a href="' + esc(o.url) + '" target="_blank" rel="noopener">' + esc(o.source) + '</a></li>';
       }).join("");
@@ -977,6 +1137,26 @@
     renderList(state.docs);
     $("exportBtn").disabled = state.docs.length === 0;
   }
+
+  $("weightMoreBtn").addEventListener("click", function () {
+    state.weightShowAll = !state.weightShowAll;
+    renderWeightBars(state.docs);
+  });
+
+  // lipni navigacija: aktyvus skyrius paryškinamas, apačioje atsiranda linija
+  (function () {
+    var nav = $("secnav");
+    var links = Array.prototype.slice.call(nav.querySelectorAll("a"));
+    var secs = links.map(function (a) { return document.getElementById(a.getAttribute("href").slice(1)); });
+    function onScroll() {
+      nav.classList.toggle("stuck", nav.getBoundingClientRect().top <= 0 && window.scrollY > 0);
+      var current = 0;
+      secs.forEach(function (s, i) { if (s && s.getBoundingClientRect().top <= 90) current = i; });
+      links.forEach(function (a, i) { a.classList.toggle("active", i === current); });
+    }
+    window.addEventListener("scroll", onScroll, { passive: true });
+    onScroll();
+  })();
 
   $("searchInput").addEventListener("input", function (e) {
     state.query = e.target.value;
